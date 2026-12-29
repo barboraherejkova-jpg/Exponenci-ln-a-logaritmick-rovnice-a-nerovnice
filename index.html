@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Trénink: exponenciály a logaritmy</title>
+<meta name="claude:search" content="Procvičování exponenciálních a logaritmických rovnic, soustav a nerovnic v češtině. Vyberete příklad, napíšete výsledek a Claude ho zkontroluje. Pracovní sešit s přehledem vyřešených příkladů.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#17212b;--mute:#5d6b79;--line:#d5dde5;--acc:#2456c8;--ok:#1d7a46;--mid:#9a6200;--bad:#b3332c}
+@media(prefers-color-scheme:dark){:root{--bg:#12171d;--card:#1b222a;--ink:#e8edf2;--mute:#99a7b5;--line:#313c48;--acc:#86abff;--ok:#6fd39a;--mid:#e8b45a;--bad:#ff8d85}}
+:root[data-theme=light]{--bg:#f4f6f8;--card:#fff;--ink:#17212b;--mute:#5d6b79;--line:#d5dde5;--acc:#2456c8;--ok:#1d7a46;--mid:#9a6200;--bad:#b3332c}
+:root[data-theme=dark]{--bg:#12171d;--card:#1b222a;--ink:#e8edf2;--mute:#99a7b5;--line:#313c48;--acc:#86abff;--ok:#6fd39a;--mid:#e8b45a;--bad:#ff8d85}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.35rem;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 16px;font-size:.9rem}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px}
+button{padding:8px 14px;cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:var(--card);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select{padding:8px;max-width:100%;flex:1;min-width:0}
+#dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#dots button{min-width:38px;padding:4px 8px}
+#dots .cur{outline:3px solid var(--acc);outline-offset:1px}
+.ok{color:var(--ok)}.mid{color:var(--mid)}.bad{color:var(--bad)}
+#dots .ok{background:var(--ok);border-color:var(--ok);color:var(--card);font-weight:700}
+.card.ok,#res.ok{border:3px solid var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.card.bad,#res.bad{border:3px solid var(--bad);background:color-mix(in srgb,var(--bad) 18%,var(--card))}
+.task.ok{border:3px solid var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card))}
+#dots .mid{background:color-mix(in srgb,var(--mid) 20%,var(--card))}
+#dots .bad{background:var(--bad);border-color:var(--bad);color:var(--card);font-weight:700}
+.task.bad{border:3px solid var(--bad);background:color-mix(in srgb,var(--bad) 15%,var(--card))}
+#task{font-size:1.2rem;overflow-x:auto;overflow-y:hidden;padding:8px 0}
+textarea{width:100%;min-height:200px;padding:12px;font-family:ui-monospace,Menlo,monospace;font-size:16px;resize:vertical;border:2px solid var(--acc)}
+#res{width:100%;padding:12px;font-size:18px;border:2px solid var(--acc)}
+label{display:block;font-weight:600;margin:10px 0 4px}
+.keys{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.keys button{padding:3px 10px;min-width:36px}
+#out{white-space:pre-wrap;overflow-wrap:anywhere}
+.resrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.resrow #res{flex:1;width:auto;min-width:140px}
+#verdict{font-weight:700;font-size:1.2rem;white-space:nowrap}
+#verdict.ok,#verdict.bad{padding:10px 16px;border-radius:8px;color:var(--card)}
+#verdict.ok{background:var(--ok)}#verdict.bad{background:var(--bad)}
+.note{color:var(--mute);font-size:.85rem}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Exponenciální a logaritmické rovnice a nerovnice</h1>
+<div class="card">
+  <div class="row"><select id="sec" aria-label="Cvičení"></select></div>
+  <div id="dots"></div>
+</div>
+<div class="card task" id="box">
+  <div class="note" id="head"></div>
+  <div id="task"></div>
+</div>
+<div class="card">
+<div class="keys" id="keys" role="group" aria-label="Speciální znaky"></div>
+  <label for="work">Postup</label>
+  <textarea id="work"></textarea>
+  <label for="res">Výsledek</label>
+  <div class="resrow"><input id="res" placeholder="např. x = 2" autocomplete="off"><span id="verdict" role="status"></span></div>
+  <div class="row" style="margin-top:12px">
+    <button class="main" id="go">Vyhodnotit</button>
+    <button id="next">Další příklad →</button>
+  </div>
+</div>
+<div class="card" id="fb" hidden><div id="out" aria-live="polite"></div></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+const SETS=[{"id": "1.1", "title": "Exponenciální rovnice", "task": "Řešte v ℝ:", "items": [{"t": "2^{2x-1}=8", "a": "x=2", "e": {"k": "eq", "v": [2]}}, {"t": "\\sqrt{3^x}=\\sqrt[3]{9}", "a": "x=\\frac43", "e": {"k": "eq", "v": [1.3333333333333333]}}, {"t": "2^{x-4}=(\\sqrt2)^{2-3x}", "a": "x=2", "e": {"k": "eq", "v": [2]}}, {"t": "3^{5m-8}=9^{m-3}", "a": "m=\\frac23", "e": {"k": "eq", "v": [0.6666666666666666]}}, {"t": "9^{|3x-1|}=3^{8x-2}", "a": "x=\\frac27", "e": {"k": "eq", "v": [0.2857142857142857]}}]}, {"id": "1.2", "title": "Exponenciální rovnice", "task": "Řešte v ℝ:", "items": [{"t": "2^{6x}\\cdot2^{-(9+x)}=2^{3x-5}", "a": "x=2", "e": {"k": "eq", "v": [2]}}, {"t": "2^{x^2-6x-\\frac52}=16\\sqrt2", "a": "x=7\\lor x=-1", "e": {"k": "eq", "v": [7, -1]}}, {"t": "4\\cdot2^{x^2}=2^{3x}", "a": "x=1\\lor x=2", "e": {"k": "eq", "v": [1, 2]}}, {"t": "9^{0{,}25x^2-2x-8}=\\sqrt3", "a": "x=-3\\lor x=11", "e": {"k": "eq", "v": [-3, 11]}}, {"t": "3^3\\cdot27^{2x-3}=81^{3x-5}", "a": "x=\\frac73", "e": {"k": "eq", "v": [2.3333333333333335]}}, {"t": "\\sqrt{2^x}\\cdot\\sqrt{3^x}=36", "a": "x=4", "e": {"k": "eq", "v": [4]}}, {"t": "2^x\\cdot5^x=0{,}1\\cdot(10^{x-1})^5", "a": "x=1{,}5", "e": {"k": "eq", "v": [1.5]}}, {"t": "32^{\\frac{x+5}{x-7}}=0{,}25\\cdot128^{\\frac{x+17}{x-3}}", "a": "x=10", "e": {"k": "eq", "v": [10]}}, {"t": "16^{\\frac{x}{x+3}}=4\\cdot\\left(\\frac{2^x}{8}\\right)^{\\frac{1}{2x+5}}", "a": "x=-\\frac73\\lor x=3", "e": {"k": "eq", "v": [-2.3333333333333335, 3]}}, {"t": "256^{\\frac{1}{x^2-4}}\\cdot\\left(\\frac{4}{2^x}\\right)^{\\frac{1}{x+2}}=4^{\\frac{1}{x-2}}", "a": "x=0", "e": {"k": "eq", "v": [0]}}]}, {"id": "1.3", "title": "Exponenciální rovnice", "task": "Řešte v ℝ:", "items": [{"t": "\\left(\\frac49\\right)^x=\\left(\\frac32\\right)^3", "a": "x=-\\frac32", "e": {"k": "eq", "v": [-1.5]}}, {"t": "\\left(\\frac34\\right)^x=\\left(\\frac43\\right)^5", "a": "x=-5", "e": {"k": "eq", "v": [-5]}}, {"t": "\\left(\\frac37\\right)^{3x+7}=\\left(\\frac73\\right)^{7x-2}", "a": "x=-\\frac12", "e": {"k": "eq", "v": [-0.5]}}, {"t": "\\left(\\frac23\\right)^{3x-7}=\\left(\\frac32\\right)^{7x-2}", "a": "x=\\frac9{10}", "e": {"k": "eq", "v": [0.9]}}, {"t": "\\left(\\frac58\\right)^{\\frac{2x+1}{x-1}}=\\left(\\frac{512}{125}\\right)^{3-x}", "a": "x=4\\lor x=\\frac23", "e": {"k": "eq", "v": [4, 0.6666666666666666]}}, {"t": "\\left(1-\\frac59\\right)^{\\frac{2}{3-2x}}=\\left(\\frac94\\right)^{\\frac{3}{x-5}}", "a": "x=-\\frac14", "e": {"k": "eq", "v": [-0.25]}}, {"t": "\\left(\\frac23\\right)^x\\cdot\\left(\\frac98\\right)^x=\\frac{27}{64}", "a": "x=3", "e": {"k": "eq", "v": [3]}}, {"t": "\\left(\\frac49\\right)^x\\cdot\\left(\\frac{27}{8}\\right)^{x-1}=\\frac23", "a": "x=2", "e": {"k": "eq", "v": [2]}}, {"t": "\\left(\\frac34\\right)^{x-1}\\cdot\\left(\\frac43\\right)^{\\frac1x}=\\frac9{16}", "a": "x=\\frac{3\\pm\\sqrt{13}}{2}", "e": {"k": "eq", "v": [-0.30277563773199456, 3.302775637731995]}}, {"t": "3^x+2^x=\\frac{13}{4}\\cdot2^x", "a": "x=2", "e": {"k": "eq", "v": [2]}}]}, {"id": "1.4", "title": "Exponenciální rovnice", "task": "Řešte v ℝ:", "items": [{"t": "3^x+3^{x+1}=108", "a": "x=3", "e": {"k": "eq", "v": [3]}}, {"t": "2^{x+2}-2^x=96", "a": "x=5", "e": {"k": "eq", "v": [5]}}, {"t": "3^{x+2}+3^{x-1}=28", "a": "x=1", "e": {"k": "eq", "v": [1]}}, {"t": "5^{x+1}-5^{x-1}=24", "a": "x=1", "e": {"k": "eq", "v": [1]}}, {"t": "7^{x+2}+2\\cdot7^{x-1}=345", "a": "x=1", "e": {"k": "eq", "v": [1]}}, {"t": "3\\cdot2^x-20=2^{x-1}", "a": "x=3", "e": {"k": "eq", "v": [3]}}, {"t": "3^x+3^{x+2}=\\frac{10}{3}", "a": "x=-1", "e": {"k": "eq", "v": [-1]}}, {"t": "5^x+3\\cdot5^{x-2}=140", "a": "x=3", "e": {"k": "eq", "v": [3]}}, {"t": "3^{x+2}-3^x-24=0", "a": "x=1", "e": {"k": "eq", "v": [1]}}, {"t": "\\frac{2^x\\cdot3^{x+2}}{6^{7-x}\\cdot8^{x-4}}=\\frac13\\cdot9^{x-2}", "a": "x=5", "e": {"k": "eq", "v": [5]}}]}, {"id": "1.5", "title": "Exponenciální rovnice", "task": "Řešte v ℝ:", "items": [{"t": "3^{2x-1}+3^{2x-2}-3^{2x-4}=315", "a": "x=3", "e": {"k": "eq", "v": [3]}}, {"t": "2^{x-1}+2^{x-2}+2^{x-3}=448", "a": "x=9", "e": {"k": "eq", "v": [9]}}, {"t": "2^{x+1}+3\\cdot2^{x-1}-5\\cdot2^x+6=0", "a": "x=2", "e": {"k": "eq", "v": [2]}}, {"t": "10\\cdot2^{2x-1}-7\\cdot0{,}5^{-2x}=-2^{2x+2}+16", "a": "x=1{,}5", "e": {"k": "eq", "v": [1.5]}}, {"t": "4{,}5\\cdot3^{5x-1}+3^{5x+2}-\\frac52=3^{5x+1}", "a": "x=-0{,}2", "e": {"k": "eq", "v": [-0.2]}}, {"t": "1{,}5\\cdot0{,}2^{x+1}+0{,}8\\cdot0{,}2^{x-1}=0{,}172", "a": "x=2", "e": {"k": "eq", "v": [2]}}]}, {"id": "1.6", "title": "Exponenciální rovnice", "task": "Řešte v ℝ:", "items": [{"t": "4^x-9\\cdot2^x+8=0", "a": "x=0\\lor x=3", "e": {"k": "eq", "v": [0, 3]}}, {"t": "6^{x+1}+6^{1-x}=37", "a": "x=\\pm1", "e": {"k": "eq", "v": [-1, 1]}}, {"t": "4^{2x+1}=65\\cdot4^{x-1}-1", "a": "x=-2\\lor x=1", "e": {"k": "eq", "v": [-2, 1]}}, {"t": "3^{2x-1}+3\\cdot3^x-12=0", "a": "x=1", "e": {"k": "eq", "v": [1]}}, {"t": "3^{2x}-3^x=702", "a": "x=3", "e": {"k": "eq", "v": [3]}}, {"t": "\\frac83\\cdot3^{x-1}+1=9^{x-1}", "a": "x=2", "e": {"k": "eq", "v": [2]}}, {"t": "3^{x+1}+9^x=108", "a": "x=2", "e": {"k": "eq", "v": [2]}}, {"t": "\\frac12\\cdot2^{x-1}=4^{x-1}", "a": "x=0", "e": {"k": "eq", "v": [0]}}, {"t": "7^{2x}+7^x-686=36\\cdot7^x", "a": "x=2", "e": {"k": "eq", "v": [2]}}, {"t": "3^{x+2}+9^{x+1}-810=0", "a": "x=2", "e": {"k": "eq", "v": [2]}}, {"t": "2^{x^2}+2^{13-x^2}=528", "a": "x=\\pm2\\lor x=\\pm3", "e": {"k": "eq", "v": [-3, -2, 2, 3]}}, {"t": "3^{x^2+2x}-3^{(x+3)(x-1)}=26", "a": "x=-3\\lor x=1", "e": {"k": "eq", "v": [-3, 1]}}]}, {"id": "1.7", "title": "Exponenciální rovnice", "task": "Řešte v ℝ:", "items": [{"t": "7\\cdot3^{x+1}-5^{x+2}=3^{x+4}-5^{x+3}", "a": "x=-1", "e": {"k": "eq", "v": [-1]}}, {"t": "4^x-3^{x-\\frac12}=3^{x+\\frac12}-2^{2x-1}", "a": "x=\\frac32", "e": {"k": "eq", "v": [1.5]}}, {"t": "2^{3x}\\cdot7^{x-2}=4^{x+1}", "a": "x=2", "e": {"k": "eq", "v": [2]}}, {"t": "3\\cdot4^x+\\frac{9^{x+2}}{3}=6\\cdot4^{x+1}-\\frac{9^{x+1}}{2}", "a": "x=-\\frac12", "e": {"k": "eq", "v": [-0.5]}}]}, {"id": "1.8", "title": "Exponenciální rovnice", "task": "Řešte v ℤ:", "items": [{"t": "4^{\\sqrt{x+1}}=64\\cdot2^{\\sqrt{x+1}}", "a": "x=35", "e": {"k": "eq", "v": [35]}}, {"t": "\\left[2\\left(2^{\\sqrt x+3}\\right)^{\\frac{1}{2\\sqrt x}}\\right]^{\\frac{2}{\\sqrt x-1}}=4", "a": "x=9", "e": {"k": "eq", "v": [9]}}, {"t": "16\\sqrt{(0{,}25)^{5-\\frac14x}}=2^{\\sqrt{x+1}}", "a": "x=24", "e": {"k": "eq", "v": [24]}}, {"t": "2^{2x+2}=\\sqrt[x]{4096}", "a": "x=2", "e": {"k": "eq", "v": [2]}}, {"t": "5\\sqrt[x]{64}-6\\sqrt[2x]{64}=8", "a": "x=3", "e": {"k": "eq", "v": [3]}}, {"t": "\\sqrt[x]{64}-\\sqrt[x]{2^{3x+3}}+12=0", "a": "x=3", "e": {"k": "eq", "v": [3]}}, {"t": "\\sqrt[x+2]{27}=\\sqrt[x+1]{9}", "a": "x=1", "e": {"k": "eq", "v": [1]}}]}, {"id": "1.9", "title": "Exponenciální rovnice", "task": "Řešte v ℝ: (výsledky zaokrouhlete)", "items": [{"t": "2^{3x-1}=3^{2x-1}", "a": "x\\doteq3{,}4425", "note": "V učebnici je uvedeno −15,213, to je zřejmě chyba tisku.", "e": {"k": "eq", "v": [3.4424745961808583]}}, {"t": "\\left(\\frac12\\right)^{2-3x}=3^x", "a": "x=1{,}413", "e": {"k": "eq", "v": [1.413]}}, {"t": "2^x\\cdot3^{3x}=4^{x-1}", "a": "x=-0{,}53264", "e": {"k": "eq", "v": [-0.53264]}}, {"t": "3^x+2=3^{x+2}", "a": "x=-1{,}2619", "e": {"k": "eq", "v": [-1.2619]}}, {"t": "3^x+3^{x+1}+3^{x+2}=5^x+5^{x+1}+5^{x+2}", "a": "x=-1{,}7012", "e": {"k": "eq", "v": [-1.7012]}}, {"t": "3^x(19-3^x)=90", "a": "x=2\\lor x=2{,}0959", "e": {"k": "eq", "v": [2, 2.0959]}}]}, {"id": "1.10", "title": "Exponenciální rovnice", "task": "Řešte v ℝ:", "items": [{"t": "5\\cdot5^{2x^2+10x+11}-\\frac{26}{5}\\cdot5^{x^2+5x+7}+25=0", "a": "x\\in\\{-1,-2,-3,-4\\}", "e": {"k": "eq", "v": [-1, -2, -3, -4]}}, {"t": "5^2\\cdot5^4\\cdot5^6\\cdots5^{2x}=(0{,}04)^{-28}", "a": "x=7", "e": {"k": "eq", "v": [7]}}, {"t": "3^1\\cdot3^2\\cdot3^3\\cdots3^x=\\left(\\frac1{27}\\right)^{\\frac{x-2}{3}}", "a": "x=1", "e": {"k": "eq", "v": [1]}}, {"t": "2^{3x}-3\\cdot2^{2x}-6\\cdot2^x+8=0", "a": "x=0\\lor x=2", "e": {"k": "eq", "v": [0, 2]}}]}, {"id": "1.11", "title": "Exponenciální rovnice", "task": "Řešte v ℝ:", "items": [{"t": "x^{x^2+x-6}=1", "a": "x\\in\\{-3,-1,1,2\\}", "e": {"k": "eq", "v": [-3, 2, 1, -1]}}, {"t": "x^{2x-4}=x^{x^2-3x+2}", "a": "x\\in\\{-1,1,2,3\\}", "e": {"k": "eq", "v": [-1, 1, 2, 3]}}]}, {"id": "1.12", "title": "Exponenciální rovnice", "task": "Řešte v ℝ:", "items": [{"t": "(3+\\sqrt8)^x+(3-\\sqrt8)^x=34", "a": "x=\\pm2", "e": {"k": "eq", "v": [-2, 2]}}, {"t": "\\left(\\sqrt{4+\\sqrt{15}}\\right)^x+\\left(\\sqrt{4-\\sqrt{15}}\\right)^x=8", "a": "x=\\pm2", "e": {"k": "eq", "v": [-2, 2]}}]}, {"id": "1.13", "title": "Rovnice s nekonečnou řadou", "task": "Řešte v ℝ:", "items": [{"t": "2^x+2^{x-1}+2^{x-2}+\\cdots=2\\sqrt{3\\cdot2^x+4}", "a": "x=2", "e": {"k": "eq", "v": [2]}}, {"t": "0{,}5^x+0{,}5^{x+1}+0{,}5^{x+2}+\\cdots=2\\sqrt{0{,}5^x+2}", "a": "x=-1", "e": {"k": "eq", "v": [-1]}}, {"t": "2^{3x}+2^{3x-1}+2^{3x-2}+\\cdots=\\sqrt{12\\cdot2^{3x}-8}", "a": "x=0\\lor x=\\frac13", "e": {"k": "eq", "v": [0, 0.3333333333333333]}}]}, {"id": "1.14", "title": "Soustavy exponenciálních rovnic", "task": "Řešte v ℝ²:", "items": [{"t": "\\begin{cases}4^{x+y}=128\\\\5^{3x-2y-3}=1\\end{cases}", "a": "[2;\\,1{,}5]", "e": {"k": "sys", "v": [[2, 1.5]]}}, {"t": "\\begin{cases}2^{2x}+3^y=13\\\\2\\cdot4^x-3^y=-1\\end{cases}", "a": "[1;\\,2]", "e": {"k": "sys", "v": [[1, 2]]}}, {"t": "\\begin{cases}8^{2x+1}=32\\cdot2^{4y-1}\\\\5\\cdot5^{x-y}=\\sqrt{25^{2y+1}}\\end{cases}", "a": "\\left[\\frac3{14};\\,\\frac1{14}\\right]", "e": {"k": "sys", "v": [[0.21428571428571427, 0.07142857142857142]]}}, {"t": "\\begin{cases}3^y\\cdot64^{1/x}=36\\\\5^y\\cdot512^{1/x}=200\\end{cases}", "a": "[3;\\,2]", "e": {"k": "sys", "v": [[3, 2]]}}, {"t": "\\begin{cases}2^{\\frac{x+y}{3}}+2^{\\frac{x+y}{6}}=6\\\\x^2+5y^2=6xy\\end{cases}", "a": "[3;3]\\lor[5;1]", "e": {"k": "sys", "v": [[3, 3], [5, 1]]}}, {"t": "\\begin{cases}x^{y^2-4y+4}=1\\\\x+y=6\\end{cases}", "a": "[1;5]\\lor[4;2]", "e": {"k": "sys", "v": [[1, 5], [4, 2]]}}]}, {"id": "2.1", "title": "Logaritmické rovnice", "task": "Řešte v ℝ:", "items": [{"t": "\\log(4{,}5-x)=\\log4{,}5-\\log x", "a": "x=3\\lor x=1{,}5", "e": {"k": "eq", "v": [3, 1.5]}}, {"t": "\\log(0{,}5+x)=\\log0{,}5-\\log x", "a": "x=0{,}5", "e": {"k": "eq", "v": [0.5]}}, {"t": "\\log(x+2)-\\log(x-1)=2-\\log4", "a": "x=\\frac98", "e": {"k": "eq", "v": [1.125]}}, {"t": "\\log(x+1)+\\log(x-1)-\\log(x-2)=\\log8", "a": "x=3\\lor x=5", "e": {"k": "eq", "v": [3, 5]}}, {"t": "\\log(x+3)+\\log(x-3)=\\log(x+9)", "a": "x=\\frac{1+\\sqrt{73}}{2}", "e": {"k": "eq", "v": [4.772001872658765]}}, {"t": "\\log(x-3)-\\log(2-3x)=1", "a": "x\\in\\emptyset", "e": {"k": "eq", "v": []}}, {"t": "\\log(x-13)-\\log(x-3)=1-\\log2", "a": "x\\in\\emptyset", "e": {"k": "eq", "v": []}}, {"t": "\\log(7x+6)=1+\\log(3x-4)", "a": "x=2", "e": {"k": "eq", "v": [2]}}, {"t": "\\frac{\\log(2x+10)}{2}=\\log(x+1)", "a": "x=3", "e": {"k": "eq", "v": [3]}}, {"t": "2\\log(x-2)=\\log(14-x)", "a": "x=5", "e": {"k": "eq", "v": [5]}}, {"t": "\\log(x-2)-\\log(4-x)=1-\\log(13-x)", "a": "x=3", "e": {"k": "eq", "v": [3]}}, {"t": "\\log(54-x^3)=3\\log x", "a": "x=3", "e": {"k": "eq", "v": [3]}}]}, {"id": "2.2", "title": "Logaritmické rovnice", "task": "Řešte v ℝ:", "items": [{"t": "\\log x^2+\\log x^3+\\log x^4+\\log x^5=6", "a": "x=2{,}6827", "e": {"k": "eq", "v": [2.6827]}}, {"t": "\\log x^2+\\log\\sqrt x-\\log\\frac1x=10", "a": "x=719{,}68", "e": {"k": "eq", "v": [719.68]}}, {"t": "10\\log x^2+4\\log x^5+3\\log x^3+2\\log\\sqrt x=98", "a": "x=91{,}202", "e": {"k": "eq", "v": [91.202]}}, {"t": "5\\log\\sqrt[3]x-4\\log\\sqrt[6]x+\\frac12\\log x^8=9-\\log x^5", "a": "x=7{,}9433", "e": {"k": "eq", "v": [7.9433]}}, {"t": "\\log_2x-\\log_2\\sqrt x+\\log_2\\frac1x=-1", "a": "x=4", "e": {"k": "eq", "v": [4]}}, {"t": "\\log2x-\\log\\sqrt[3]x+\\log x^2=\\log2-\\log\\frac1{x^3}+1", "a": "x=0{,}001", "e": {"k": "eq", "v": [0.001]}}]}, {"id": "2.3", "title": "Logaritmické rovnice", "task": "Řešte v ℝ:", "items": [{"t": "\\log(x-9)+2\\log\\sqrt{2x-1}=2", "a": "x=13", "e": {"k": "eq", "v": [13]}}, {"t": "\\log\\sqrt{x-5}+\\log\\sqrt{2x-3}+1=\\log30", "a": "x=6", "e": {"k": "eq", "v": [6]}}, {"t": "\\log\\sqrt{3x-5}+\\log\\sqrt{7x-3}=1+\\log\\sqrt{0{,}11}", "a": "x=2", "e": {"k": "eq", "v": [2]}}, {"t": "\\log\\sqrt{1+x}+3\\log\\sqrt{1-x}=\\log\\sqrt{1-x^2}+2", "a": "x\\in\\emptyset", "e": {"k": "eq", "v": []}}, {"t": "\\frac12\\log(x-9)+\\log\\sqrt{2x-1}=1", "a": "x=13", "e": {"k": "eq", "v": [13]}}, {"t": "\\log\\sqrt{2x+1}+\\frac12\\log(x-3)=1+\\log0{,}3", "a": "x=4", "e": {"k": "eq", "v": [4]}}]}, {"id": "2.4", "title": "Logaritmické rovnice", "task": "Řešte v ℤ:", "items": [{"t": "\\frac{3+\\log x}{2-\\log x}=4", "a": "x=10", "e": {"k": "eq", "v": [10]}}, {"t": "\\frac{\\log(2x+13)}{\\log(x+5)}=2", "a": "x=-2", "e": {"k": "eq", "v": [-2]}}, {"t": "\\frac{\\log(x^2+7)}{\\log(x+7)}=2", "a": "x=-3", "e": {"k": "eq", "v": [-3]}}, {"t": "\\frac{\\log7x}{\\log(2x-7)}=2", "a": "x=7", "e": {"k": "eq", "v": [7]}}, {"t": "\\frac{\\log(2x-5)}{\\log(x^2-8)}=\\frac12", "a": "x\\in\\emptyset", "note": "Učebnice uvádí x = 3 a 11/3. Pro x = 3 je ale zlomek 0/0 a 11/3 není celé číslo, takže v ℤ řešení není.", "e": {"k": "eq", "v": []}}, {"t": "\\frac{\\log\\left[(x+1)^2(x+2)\\right]}{\\log(x+3)}=3", "a": "x\\in\\emptyset", "e": {"k": "eq", "v": []}}]}, {"id": "2.5", "title": "Logaritmické rovnice", "task": "Řešte v ℝ:", "items": [{"t": "\\log x+\\frac1{\\log x}=2", "a": "x=10", "e": {"k": "eq", "v": [10]}}, {"t": "1+\\log x^3=\\frac{10}{\\log x}", "a": "x=\\frac1{100}\\lor x=\\sqrt[3]{10^5}", "e": {"k": "eq", "v": [0.01, 46.4158883361278]}}, {"t": "\\log(x^2)\\log\\sqrt x-\\log\\frac1x=2", "a": "x=10\\lor x=0{,}01", "e": {"k": "eq", "v": [10, 0.01]}}, {"t": "\\log x-(\\log\\sqrt[6]x)^{-1}=1", "a": "x=0{,}01\\lor x=1000", "e": {"k": "eq", "v": [0.01, 1000]}}, {"t": "\\frac1{1+\\log x}+\\frac5{3-\\log x}=3", "a": "x=10^{-\\frac13}\\lor x=10", "e": {"k": "eq", "v": [0.4641588833612779, 10]}}, {"t": "\\log(\\log x)+\\log(\\log x^2-1)=1", "a": "x=10^{\\frac52}", "e": {"k": "eq", "v": [316.22776601683796]}}, {"t": "4-\\log x=3\\sqrt{\\log x}", "a": "x=10", "e": {"k": "eq", "v": [10]}}, {"t": "\\log\\log\\log x=0", "a": "x=10^{10}", "e": {"k": "eq", "v": [10000000000.0]}}]}, {"id": "2.6", "title": "Logaritmické rovnice", "task": "Řešte v ℝ:", "items": [{"t": "\\log_3(x+1)+\\log_3(x+3)=1", "a": "x=0", "e": {"k": "eq", "v": [0]}}, {"t": "\\log_4(x+3)-\\log_4(x-1)=2-\\log_48", "a": "x=5", "e": {"k": "eq", "v": [5]}}, {"t": "\\log_5\\left(\\frac{2+x}{10}\\right)=\\log_5\\left(\\frac2{x+1}\\right)", "a": "x=3", "e": {"k": "eq", "v": [3]}}, {"t": "2\\log_3(x-2)+\\log_3(x-4)^2=0", "a": "x=3\\lor x=3+\\sqrt2", "e": {"k": "eq", "v": [3, 4.414213562373095]}}, {"t": "\\log_5(2x+9)+\\log_5(4-3x)=2+\\log_5(4+x)", "a": "x=-2", "e": {"k": "eq", "v": [-2]}}, {"t": "\\log_{12}(2x+4)-\\log_{12}(x-3)=\\log_{12}7", "a": "x=5", "e": {"k": "eq", "v": [5]}}, {"t": "\\log_{\\frac13}(x+10)+\\log_{\\frac13}(7-2x)=-4", "a": "x=-5{,}5\\lor x=-1", "e": {"k": "eq", "v": [-5.5, -1]}}, {"t": "2\\log_2\\frac{x-7}{x-1}+\\log_2\\frac{x-1}{x+1}=1", "a": "x=-17", "e": {"k": "eq", "v": [-17]}}, {"t": "\\log_{\\frac15}(2x+5)=\\log_{\\frac15}(16-x^2)+\\mathrm{tg}\\,\\frac{5\\pi}{4}", "a": "x=-1", "e": {"k": "eq", "v": [-1]}}, {"t": "\\log_6\\sqrt{x-2}+\\frac12\\log_6(x-11)=1", "a": "x=14", "e": {"k": "eq", "v": [14]}}, {"t": "\\log_2(2x^2)\\cdot\\log_2(16x)=\\frac92\\log_2^2x", "a": "x=2^{-\\frac25}\\lor x=16", "e": {"k": "eq", "v": [0.757858283255199, 16]}}, {"t": "(\\log_4x-2)\\cdot\\log_4x=\\frac32(\\log_4x-1)", "a": "x=2\\lor x=64", "e": {"k": "eq", "v": [2, 64]}}, {"t": "\\log_3\\left[2+2\\log_4(2x-3)\\right]=1", "a": "x=2{,}5", "e": {"k": "eq", "v": [2.5]}}]}, {"id": "2.7", "title": "Logaritmické rovnice", "task": "Řešte v ℝ:", "items": [{"t": "\\log_3(3^x-8)=2-x", "a": "x=2", "e": {"k": "eq", "v": [2]}}, {"t": "\\log_3(4\\cdot3^x-1)=2x+1", "a": "x=-1\\lor x=0", "e": {"k": "eq", "v": [-1, 0]}}, {"t": "\\frac{\\log_2(9-2^x)}{3-x}=1", "a": "x=0", "e": {"k": "eq", "v": [0]}}, {"t": "\\log_7(2^x-1)+\\log_7(2^x-7)=1", "a": "x=3", "e": {"k": "eq", "v": [3]}}, {"t": "\\log_2(4\\cdot3^x-6)-\\log_2(9^x-6)=1", "a": "x=1", "e": {"k": "eq", "v": [1]}}, {"t": "\\log_4(2\\cdot4^{x-2}-1)+4=2x", "a": "x=2", "e": {"k": "eq", "v": [2]}}, {"t": "\\log2+\\log(4^{x-2}+9)=1+\\log(2^{x-2}+1)", "a": "x=2\\lor x=4", "e": {"k": "eq", "v": [2, 4]}}, {"t": "\\log_3\\left[1+\\log_3(2^x-7)\\right]=1", "a": "x=4", "e": {"k": "eq", "v": [4]}}, {"t": "\\log_3\\left(3^{x^2-13x+28}+\\frac29\\right)=\\log_50{,}2", "a": "x=3\\lor x=10", "e": {"k": "eq", "v": [3, 10]}}, {"t": "\\log10+\\frac13\\log(3^{2\\sqrt x}+271)=2", "a": "x=9", "e": {"k": "eq", "v": [9]}}]}, {"id": "2.8", "title": "Logaritmické rovnice", "task": "Řešte v ℝ:", "items": [{"t": "49^{\\log x}=2401", "a": "x=100", "e": {"k": "eq", "v": [100]}}, {"t": "x^{\\log x}=10000", "a": "x=100\\lor x=0{,}01", "e": {"k": "eq", "v": [100, 0.01]}}, {"t": "x^{\\log x-2}=1000", "a": "x=\\frac1{10}\\lor x=1000", "e": {"k": "eq", "v": [0.1, 1000]}}, {"t": "\\sqrt{x^{\\log\\sqrt x}}=10", "a": "x=\\frac1{100}\\lor x=100", "e": {"k": "eq", "v": [0.01, 100]}}, {"t": "x^{2\\log_x10}=10x", "a": "x=10", "e": {"k": "eq", "v": [10]}}, {"t": "x^{\\log x}=1000x^2", "a": "x=1000\\lor x=0{,}1", "e": {"k": "eq", "v": [1000, 0.1]}}, {"t": "x^{\\log_2x}=4x", "a": "x=\\frac12\\lor x=4", "e": {"k": "eq", "v": [0.5, 4]}}, {"t": "x^{1-\\frac14\\log x}=10", "a": "x=100", "e": {"k": "eq", "v": [100]}}, {"t": "x^{\\frac38\\log^3x-\\frac34\\log x}=1000", "a": "x=0{,}01\\lor x=100", "e": {"k": "eq", "v": [0.01, 100]}}, {"t": "(\\sqrt x)^{\\log^2x-1}=1", "a": "x=1\\lor x=10\\lor x=0{,}1", "e": {"k": "eq", "v": [1, 10, 0.1]}}, {"t": "x^{2\\log^3x-1{,}5\\log x}=\\sqrt{10}", "a": "x=0{,}1\\lor x=10", "e": {"k": "eq", "v": [0.1, 10]}}, {"t": "x^{3+2\\log x}=100x^{2+\\log x}", "a": "x=10\\lor x=0{,}01", "e": {"k": "eq", "v": [10, 0.01]}}, {"t": "x^{\\log x}+10x^{-\\log x}=11", "a": "x=1\\lor x=10\\lor x=0{,}1", "e": {"k": "eq", "v": [1, 10, 0.1]}}, {"t": "x^{3\\log x-5}=38x^{4-7\\log x}", "a": "x\\doteq11{,}230\\lor x\\doteq0{,}7073", "e": {"k": "eq", "v": [11.23, 0.7073]}}, {"t": "x^{3\\log x-\\frac1{\\log x}}=\\sqrt[3]{10}", "a": "x=10^{-\\frac23}\\lor x=10^{\\frac23}", "e": {"k": "eq", "v": [0.2154434690031884, 4.641588833612778]}}, {"t": "x^{\\frac13(\\log x+5)}=10^{5+\\log x}", "a": "x=10^{-5}\\lor x=10^3", "e": {"k": "eq", "v": [1e-05, 1000]}}, {"t": "5^{\\log x}-3^{\\log x-1}=3^{\\log x+1}-5^{\\log x-1}", "a": "x=100", "e": {"k": "eq", "v": [100]}}]}, {"id": "2.9", "title": "Logaritmické rovnice", "task": "Řešte v ℝ:", "items": [{"t": "\\log_2x+\\log_8x=8", "a": "x=64", "e": {"k": "eq", "v": [64]}}, {"t": "2\\log_2x+\\log_{\\sqrt2}x+\\log_{\\frac12}x=9", "a": "x=8", "e": {"k": "eq", "v": [8]}}, {"t": "\\log_4\\log_3\\log_2x=\\frac12", "a": "x=512", "e": {"k": "eq", "v": [512]}}, {"t": "\\log_{16}x+\\log_4x+\\log_2x=7", "a": "x=16", "e": {"k": "eq", "v": [16]}}, {"t": "\\log_72+\\log_{49}x=\\log_{\\frac17}\\sqrt3", "a": "x=\\frac1{12}", "e": {"k": "eq", "v": [0.08333333333333333]}}, {"t": "\\log_5x+\\log_{25}x=\\log_{\\frac15}\\sqrt3", "a": "x=\\frac1{\\sqrt[3]3}", "e": {"k": "eq", "v": [0.6933612743506348]}}, {"t": "2\\log_4(4-x)=4-\\log_2(-2-x)", "a": "x=-4", "e": {"k": "eq", "v": [-4]}}, {"t": "\\log_3x-2\\log_{\\frac13}x=6", "a": "x=9", "e": {"k": "eq", "v": [9]}}, {"t": "\\frac16\\log_2(x-2)-\\frac13=\\log_{\\frac18}\\sqrt{3x-5}", "a": "x=3", "e": {"k": "eq", "v": [3]}}, {"t": "\\log^2_{\\sqrt2}x+3\\log_2x+\\log_{\\frac12}x=2", "a": "x=\\sqrt2\\lor x=\\frac12", "e": {"k": "eq", "v": [1.4142135623730951, 0.5]}}, {"t": "\\log_4(\\log_2x)+\\log_2(\\log_4x)=2", "a": "x=16", "e": {"k": "eq", "v": [16]}}, {"t": "\\log_4\\{2\\log_3[1+\\log_2(1+3\\log_2x)]\\}=\\frac12", "a": "x=2", "e": {"k": "eq", "v": [2]}}]}, {"id": "2.10", "title": "Logaritmické rovnice", "task": "Řešte v ℝ:", "items": [{"t": "\\log_{x-1}3=2", "a": "x=1+\\sqrt3", "e": {"k": "eq", "v": [2.732050807568877]}}, {"t": "\\log_{5-x}(x^2-2x+65)=2", "a": "x=-5", "e": {"k": "eq", "v": [-5]}}, {"t": "\\log_{x-2}(x^3-14)=3", "a": "x=1+\\sqrt2", "e": {"k": "eq", "v": [2.414213562373095]}}, {"t": "2(\\log_x\\sqrt5)^2-3\\log_x\\sqrt5+1=0", "a": "x=\\sqrt5\\lor x=5", "e": {"k": "eq", "v": [2.23606797749979, 5]}}, {"t": "\\log_x\\sqrt5+\\log_x(5x)-2{,}25=(\\log_x\\sqrt5)^2", "a": "x=\\sqrt[5]5\\lor x=5", "e": {"k": "eq", "v": [1.379729661461215, 5]}}, {"t": "1+2\\log_{x+2}5=\\log_5(x+2)", "a": "x=-\\frac95\\lor x=23", "e": {"k": "eq", "v": [-1.8, 23]}}, {"t": "\\log_x2-\\log_4x+\\frac76=0", "a": "x=2^{-\\frac23}\\lor x=8", "e": {"k": "eq", "v": [0.6299605249474366, 8]}}, {"t": "\\log_5^2x+\\log_{5x}\\frac5x=1", "a": "x=1\\lor x=5\\lor x=\\frac1{25}", "e": {"k": "eq", "v": [1, 5, 0.04]}}, {"t": "\\log_x(9x^2)\\cdot\\log_3^2x=4", "a": "x=\\frac19\\lor x=3", "e": {"k": "eq", "v": [0.1111111111111111, 3]}}, {"t": "\\log_x4+\\log_{x^2}64=5", "a": "x=2", "e": {"k": "eq", "v": [2]}}, {"t": "\\log_x(125x)\\cdot\\log_{25}^2x=1", "a": "x=5\\lor x=5^{-4}", "e": {"k": "eq", "v": [5, 0.0016]}}, {"t": "\\log_x3+\\log_3x=\\log_{\\sqrt x}3+\\log_3\\sqrt x+\\frac12", "a": "x=\\frac13\\lor x=9", "e": {"k": "eq", "v": [0.3333333333333333, 9]}}]}, {"id": "2.11", "title": "Logaritmické rovnice", "task": "Řešte v ℝ:", "items": [{"t": "\\log x+\\frac12\\log x+\\frac14\\log x+\\ldots=2", "a": "x=10", "e": {"k": "eq", "v": [10]}}, {"t": "\\log_8x+\\log_8^2x+\\log_8^3x+\\ldots=\\frac12", "a": "x=2", "e": {"k": "eq", "v": [2]}}, {"t": "x^{\\frac{\\log x+5}{3}}=10^{5+\\log x}", "a": "x=10^{-5}\\lor x=10^3", "e": {"k": "eq", "v": [1e-05, 1000]}}, {"t": "3^{(\\log_3x)^2}+x^{\\log_3x}=162", "a": "x=\\frac19\\lor x=9", "e": {"k": "eq", "v": [0.1111111111111111, 9]}}]}, {"id": "2.12", "title": "Rovnice s parametrem", "task": "Vyřešte:", "items": [{"t": "\\begin{gathered}\\text{Pro které } m \\text{ patří kořeny rovnice } x^2-2mx+m^2-4=0\\\\ \\text{do intervalu }(p;q\\rangle,\\text{ kde }p\\text{ je kořen rovnice }2^x+\\left(\\tfrac12\\right)^{x+2}=1\\\\ \\text{a }q\\text{ je kořen rovnice }\\dfrac{\\log x}{\\log(2x-4)}=1\\,?\\end{gathered}", "a": "m\\in(1;2\\rangle", "e": {"k": "ineq", "v": [[1, 2, 0, 1]]}}]}, {"id": "2.13", "title": "Soustavy logaritmických rovnic", "task": "Řešte v ℝ²:", "items": [{"t": "\\begin{cases}\\log x-\\log y=7\\\\\\log x+\\log y=5\\end{cases}", "a": "\\left[10^6;\\,\\frac1{10}\\right]", "e": {"k": "sys", "v": [[1000000.0, 0.1]]}}, {"t": "\\begin{cases}xy=1000\\\\x^{\\log y}=100\\end{cases}", "a": "[10;100]\\lor[100;10]", "e": {"k": "sys", "v": [[10, 100], [100, 10]]}}, {"t": "\\begin{cases}3^x\\cdot2^y=576\\\\\\log_{\\sqrt2}(y-x)=4\\end{cases}", "a": "[2;\\,6]", "e": {"k": "sys", "v": [[2, 6]]}}, {"t": "\\begin{cases}\\log_3x+\\log_9y=\\frac32\\\\\\log_x3+\\log_y9=3\\end{cases}", "a": "[3;3]\\lor[\\sqrt3;9]", "e": {"k": "sys", "v": [[3, 3], [1.7320508075688772, 9]]}}, {"t": "\\begin{cases}\\log_2\\log_3(x+y)=1\\\\\\log x+\\log y=3\\log2\\end{cases}", "a": "[1;8]\\lor[8;1]", "e": {"k": "sys", "v": [[1, 8], [8, 1]]}}, {"t": "\\begin{cases}10^{y-x}=\\frac1{1000}\\\\2\\log x-\\log y=\\log12\\end{cases}", "a": "[6;\\,3]", "e": {"k": "sys", "v": [[6, 3]]}}, {"t": "\\begin{cases}\\log x+\\log y=-1\\\\x+y=10{,}01\\end{cases}", "a": "[0{,}01;10]\\lor[10;0{,}01]", "e": {"k": "sys", "v": [[0.01, 10], [10, 0.01]]}}, {"t": "\\begin{cases}2^x+3^y=11\\\\4^x+5\\cdot9^y=109\\end{cases}", "a": "[3;1]\\lor\\left[\\frac{\\log10{,}33}{\\log2};\\,\\frac{\\log0{,}6666}{\\log3}\\right]", "e": {"k": "sys", "v": [[3, 1], [3.3692338096657193, -0.3690702464285426]]}}]}, {"id": "2.14", "title": "Soustavy rovnic", "task": "Řešte v ℝ²:", "items": [{"t": "\\begin{cases}y^{x^2+7x+12}=1\\\\x+y=6\\end{cases}", "a": "[5;1]\\lor[-3;9]\\lor[-4;10]\\lor[7;-1]", "e": {"k": "sys", "v": [[5, 1], [-3, 9], [-4, 10], [7, -1]]}}, {"t": "\\begin{cases}xy=400\\\\x^{\\log y}=16\\end{cases}", "a": "[4;100]\\lor[100;4]", "e": {"k": "sys", "v": [[4, 100], [100, 4]]}}, {"t": "\\begin{cases}(\\log x)^2+(\\log y)^2=\\frac52(\\log5)^2\\\\xy=5\\end{cases}", "a": "\\left[5\\sqrt5;\\frac1{\\sqrt5}\\right]\\lor\\left[\\frac1{\\sqrt5};5\\sqrt5\\right]", "e": {"k": "sys", "v": [[11.180339887498949, 0.4472135954999579], [0.4472135954999579, 11.180339887498949]]}}, {"t": "\\begin{cases}3^{\\log x}\\cdot2^{\\log y}=\\frac94\\\\\\log x+\\log y=0\\end{cases}", "a": "[100;\\,0{,}01]", "e": {"k": "sys", "v": [[100, 0.01]]}}]}, {"id": "3.1", "title": "Nerovnice", "task": "Řešte v ℝ:", "items": [{"t": "3^x>27", "a": "(3;\\infty)", "e": {"k": "ineq", "v": [[3, "inf", 0, 0]]}}, {"t": "9^{4/x}\u003c\\sqrt3", "a": "(-\\infty;0)\\cup(16;\\infty)", "e": {"k": "ineq", "v": [["-inf", 0, 0, 0], [16, "inf", 0, 0]]}}, {"t": "3^{x+4}\u003c3^{1-x}", "a": "\\left(-\\infty;-\\frac32\\right)", "e": {"k": "ineq", "v": [["-inf", -1.5, 0, 0]]}}, {"t": "3^{x^2-1}>27", "a": "(-\\infty;-2)\\cup(2;\\infty)", "e": {"k": "ineq", "v": [["-inf", -2, 0, 0], [2, "inf", 0, 0]]}}, {"t": "10^{x^2-5x}\u003c0{,}1^6", "a": "(2;3)", "e": {"k": "ineq", "v": [[2, 3, 0, 0]]}}, {"t": "\\left(\\frac17\\right)^{3x}\u003c1", "a": "(0;\\infty)", "e": {"k": "ineq", "v": [[0, "inf", 0, 0]]}}, {"t": "3^{3x}\\cdot27>\\frac13", "a": "\\left(-\\frac43;\\infty\\right)", "e": {"k": "ineq", "v": [[-1.3333333333333333, "inf", 0, 0]]}}, {"t": "\\left(\\frac23\\right)^{x^2}>\\left(\\sqrt{\\frac32}\\right)^x", "a": "\\left(-\\frac12;0\\right)", "e": {"k": "ineq", "v": [[-0.5, 0, 0, 0]]}}, {"t": "\\frac1{2^{x^2}}\\cdot4^{x+1}\u003c\\frac1{64}", "a": "(-\\infty;-2)\\cup(4;\\infty)", "e": {"k": "ineq", "v": [["-inf", -2, 0, 0], [4, "inf", 0, 0]]}}, {"t": "2^{3x+5}-4^{x-1}>0", "a": "(-7;\\infty)", "e": {"k": "ineq", "v": [[-7, "inf", 0, 0]]}}]}, {"id": "3.2", "title": "Nerovnice", "task": "Řešte v ℝ:", "items": [{"t": "3^{2x}>2\\cdot3^x+3", "a": "(1;\\infty)", "e": {"k": "ineq", "v": [[1, "inf", 0, 0]]}}, {"t": "\\frac1{4^x-2}\u003c\\frac1{1-4^{x+\\frac12}}", "a": "\\left(-\\infty;-\\frac12\\right)\\cup\\left(0;\\frac12\\right)", "e": {"k": "ineq", "v": [["-inf", -0.5, 0, 0], [0, 0.5, 0, 0]]}}, {"t": "0\u003c2^{x^2-x-6}\\le1", "a": "\\langle-2;3\\rangle", "e": {"k": "ineq", "v": [[-2, 3, 1, 1]]}}, {"t": "\\frac1{27}\u003c\\left(\\frac13\\right)^{3x-1}\\le3", "a": "\\left\\langle0;\\frac43\\right)", "e": {"k": "ineq", "v": [[0, 1.3333333333333333, 1, 0]]}}, {"t": "\\frac1{2^x+2}\u003c\\frac{2^x}{2^x-1}", "a": "(0;\\infty)", "e": {"k": "ineq", "v": [[0, "inf", 0, 0]]}}]}, {"id": "3.3", "title": "Nerovnice", "task": "Řešte v ℝ:", "items": [{"t": "\\left(\\frac12\\right)^{\\frac{1-x}{|x|}}\\le1", "a": "(-\\infty;0)\\cup(0;1\\rangle", "e": {"k": "ineq", "v": [["-inf", 0, 0, 0], [0, 1, 0, 1]]}}, {"t": "|x|^{x^2-x-2}\u003c1", "a": "(1;2)", "e": {"k": "ineq", "v": [[1, 2, 0, 0]]}}]}, {"id": "3.4", "title": "Nerovnice", "task": "Řešte v ℝ:", "items": [{"t": "\\log_2(x+2)>3", "a": "(6;\\infty)", "e": {"k": "ineq", "v": [[6, "inf", 0, 0]]}}, {"t": "\\log_2(x^2-10)>\\log_21", "a": "(-\\infty;-\\sqrt{11})\\cup(\\sqrt{11};\\infty)", "e": {"k": "ineq", "v": [["-inf", -3.3166247903554, 0, 0], [3.3166247903554, "inf", 0, 0]]}}, {"t": "\\log_{0{,}5}(x^2-2x)>\\log_{0{,}5}3", "a": "(-1;0)\\cup(2;3)", "e": {"k": "ineq", "v": [[-1, 0, 0, 0], [2, 3, 0, 0]]}}, {"t": "\\log_{\\frac12}|x-1|\u003c2", "a": "\\left(-\\infty;\\frac34\\right)\\cup\\left(\\frac54;\\infty\\right)", "e": {"k": "ineq", "v": [["-inf", 0.75, 0, 0], [1.25, "inf", 0, 0]]}}, {"t": "\\log(x-4)+\\log(x-2)>1", "a": "(3+\\sqrt{11};\\infty)", "e": {"k": "ineq", "v": [[6.3166247903554, "inf", 0, 0]]}}, {"t": "\\frac{\\log(3x+1)}{\\log2x}>0", "a": "\\left(\\frac12;\\infty\\right)", "e": {"k": "ineq", "v": [[0.5, "inf", 0, 0]]}}, {"t": "\\frac{\\log(35-x^3)}{\\log(5-x)}>3", "a": "(2;3)", "e": {"k": "ineq", "v": [[2, 3, 0, 0]]}}, {"t": "\\frac1{\\log x}+\\frac1{1-\\log x}>1", "a": "(1;10)", "e": {"k": "ineq", "v": [[1, 10, 0, 0]]}}, {"t": "\\log_{\\frac13}\\sqrt{x+1}\u003c1+\\log_{\\frac13}\\sqrt{4-x^2}", "a": "\\left(\\frac{\\sqrt{61}-9}{2};2\\right)", "e": {"k": "ineq", "v": [[-0.594875162046673, 2, 0, 0]]}}, {"t": "\\log\\left|\\frac{x-1}{2x+1}\\right|\u003c0", "a": "(-\\infty;-2)\\cup(0;1)\\cup(1;\\infty)", "e": {"k": "ineq", "v": [["-inf", -2, 0, 0], [0, 1, 0, 0], [1, "inf", 0, 0]]}}, {"t": "\\log_{\\frac13}(x^2-8x)+2\\ge0", "a": "\\langle-1;0)\\cup(8;9\\rangle", "e": {"k": "ineq", "v": [[-1, 0, 1, 0], [8, 9, 0, 1]]}}, {"t": "\\log_{\\frac15}\\log_4(x^2-5)>0", "a": "(-3;-\\sqrt6)\\cup(\\sqrt6;3)", "e": {"k": "ineq", "v": [[-3, -2.449489742783178, 0, 0], [2.449489742783178, 3, 0, 0]]}}, {"t": "\\log_{0{,}3}\\left(\\log_5\\frac{x^2-4}{x+4}\\right)\u003c0", "a": "(-4;-3)\\cup(8;\\infty)", "e": {"k": "ineq", "v": [[-4, -3, 0, 0], [8, "inf", 0, 0]]}}]}, {"id": "3.5", "title": "Nerovnice", "task": "Řešte v ℝ:", "items": [{"t": "\\log_x4\u003c8", "a": "(0;1)\\cup(\\sqrt[4]2;\\infty)", "e": {"k": "ineq", "v": [[0, 1, 0, 0], [1.189207115002721, "inf", 0, 0]]}}, {"t": "\\log_{2x-3}x>1", "a": "(2;3)", "e": {"k": "ineq", "v": [[2, 3, 0, 0]]}}, {"t": "\\log_{\\frac{x-1}{x+5}}0{,}3>0", "a": "(1;\\infty)", "e": {"k": "ineq", "v": [[1, "inf", 0, 0]]}}, {"t": "\\log_{x-3}(x-1)\u003c2", "a": "(3;4)\\cup(5;\\infty)", "e": {"k": "ineq", "v": [[3, 4, 0, 0], [5, "inf", 0, 0]]}}, {"t": "\\log_x(x^2+3x-3)>1", "a": "\\left(\\frac{-3+\\sqrt{21}}{2};1\\right)\\cup(1;\\infty)", "e": {"k": "ineq", "v": [[0.7912878474779199, 1, 0, 0], [1, "inf", 0, 0]]}}, {"t": "\\log_{2x}(x^2-5x+6)\u003c1", "a": "\\left(0;\\frac12\\right)\\cup(1;2)\\cup(3;6)", "e": {"k": "ineq", "v": [[0, 0.5, 0, 0], [1, 2, 0, 0], [3, 6, 0, 0]]}}, {"t": "\\log_x\\sqrt{x+12}\u003c1", "a": "(0;1)\\cup(4;\\infty)", "e": {"k": "ineq", "v": [[0, 1, 0, 0], [4, "inf", 0, 0]]}}, {"t": "\\log_{x-3}\\frac{x-2}{x-4}\\ge1", "a": "(4;4+\\sqrt2\\rangle", "e": {"k": "ineq", "v": [[4, 5.414213562373095, 0, 1]]}}, {"t": "\\log_2(x+1)+\\log_{x+1}2\\le\\frac52", "a": "(-1;0)\\cup\\left\\langle\\sqrt2-1;3\\right\\rangle", "e": {"k": "ineq", "v": [[-1, 0, 0, 0], [0.41421356237309515, 3, 1, 1]]}}, {"t": "\\log_2(x+1)>\\log_{x+1}16", "a": "\\left(-\\frac34;0\\right)\\cup(3;\\infty)", "e": {"k": "ineq", "v": [[-0.75, 0, 0, 0], [3, "inf", 0, 0]]}}, {"t": "\\log_2(1+\\log_{\\frac19}x-\\log_9x)\u003c1", "a": "\\left(\\frac13;3\\right)", "e": {"k": "ineq", "v": [[0.3333333333333333, 3, 0, 0]]}}, {"t": "\\log_{\\frac13}\\frac{x+1}{x-1}>\\log_5\\mathrm{cotg}\\,405^\\circ", "a": "(-\\infty;-1)", "e": {"k": "ineq", "v": [["-inf", -1, 0, 0]]}}]}];
+// local result checking, no AI needed
+function num(src){
+  let s=src.replace(/\s+/g,'').replace(/(\d),(\d)/g,'$1.$2').replace(/[−–]/g,'-').replace(/[·×*]/g,'*').replace(/:/g,'/')
+    .replace(/³√|∛/g,'C').replace(/⁵√/g,'F').replace(/⁴√/g,'Q').replace(/√|sqrt|odmocnina/gi,'R').replace(/log₂|log_?2(?=\D)/g,'B').replace(/log₃|log_?3(?=\D)/g,'T').replace(/log/g,'L').replace(/ln/g,'N')
+    .replace(/²/g,'^2').replace(/³/g,'^3').replace(/½/g,'(1/2)').replace(/π/g,'P').replace(/\{/g,'(').replace(/\}/g,')');
+  let i=0;const bad=()=>{throw 0};
+  const expr=()=>{let v=term();while(s[i]==='+'||s[i]==='-'){const o=s[i++];const w=term();v=o==='+'?v+w:v-w}return v};
+  const term=()=>{let v=unary();for(;;){if(s[i]==='*'){i++;v*=unary()}else if(s[i]==='/'){i++;v/=unary()}else if(i<s.length&&'(RCFQPLBTN'.includes(s[i]))v*=unary();else return v}};
+  const unary=()=>{if(s[i]==='-'){i++;return -unary()}if(s[i]==='+'){i++;return unary()}return power()};
+  const power=()=>{let v=atom();if(s[i]==='^'){i++;v=Math.pow(v,unary())}return v};
+  const atom=()=>{
+    const m=/^\d+(\.\d+)?/.exec(s.slice(i));if(m){i+=m[0].length;return +m[0]}
+    const c=s[i++];
+    if(c==='('){const v=expr();if(s[i++]!==')')bad();return v}
+    if(c==='P')return Math.PI;
+    const f={R:Math.sqrt,C:Math.cbrt,F:x=>Math.pow(x,.2),Q:x=>Math.pow(x,.25),L:Math.log10,B:Math.log2,T:x=>Math.log(x)/Math.log(3),N:Math.log}[c];
+    if(f)return f(power());
+    bad();
+  };
+  if(!s)bad();const v=expr();if(i!==s.length||!isFinite(v))bad();return v;
+}
+const same=(a,b)=>a===b||Math.abs(a-b)<=(Number.isInteger(b)?1e-6:2e-3)*Math.abs(b)+1e-9;
+// split at top level (not inside brackets)
+function split(s,seps){
+  const out=[];let d=0,cur='';
+  for(const c of s){
+    if('([{⟨'.includes(c))d++;if(')]}⟩'.includes(c))d--;
+    if(d<=0&&seps.includes(c)){out.push(cur);cur=''}else cur+=c;
+  }
+  out.push(cur);return out.map(x=>x.trim()).filter(Boolean);
+}
+const clean=t=>t.normalize('NFC').replace(/[−–]/g,'-').replace(/≐|≈|\\doteq/g,'=').replace(/<=|≦/g,'≤').replace(/>=(?!\s*$)|≧/g,'≥')
+  .replace(/(\d),(\d)/g,'$1.$2').replace(/\bnebo\b|\bor\b|\s+[vV]\s+|∨/g,'|OR|').trim();
+const isEmpty=t=>/^([xm]\s*∈\s*)?(∅|\{\s*\}|nemá (žádné )?řešení|žádné( řešení)?|prázdná množina|nic)\.?$/i.test(t.trim());
+function roots(t){
+  if(isEmpty(t))return[];
+  t=clean(t).replace(/\|OR\|/g,';').replace(/\s+a\s+/g,';').replace(/[xm]\s*[₀-₉\d_]*\s*∈\s*/g,'').replace(/[xm]\s*(_?\d|[₀-₉])?\s*=/g,';').replace(/\.\s*$/,'');
+  if(/^[\s;]*\{.*\}$/.test(t))t=t.replace(/^[\s;]*\{|\}$/g,'');
+  const out=[];
+  for(const p of split(t,';,')){
+    if(p.includes('±'))out.push(num(p.replace('±','+')),num(p.replace('±','-')));else out.push(num(p));
+  }
+  if(!out.length)throw 0;return out;
+}
+const end=x=>{x=x.trim();if(/^\+?\s*(∞|inf|nekonečno)$/i.test(x))return Infinity;if(/^-\s*(∞|inf|nekonečno)$/i.test(x))return -Infinity;return num(x)};
+function intervals(t){
+  if(isEmpty(t))return[];
+  t=clean(t).replace(/[xm]\s*∈\s*/g,'').replace(/∪|\|OR\|/g,'§').replace(/\.\s*$/,'');
+  const out=[];
+  for(let p of t.split('§').map(x=>x.trim()).filter(Boolean)){
+    let m;
+    if(/^<.*;.*>$/.test(p))p='⟨'+p.slice(1,-1)+'⟩';
+    if((m=/^([(⟨\[])(.*);(.*)([)⟩\]])$/.exec(p))||(m=/^([(⟨\[])([^,]*),([^,]*)([)⟩\]])$/.exec(p)))out.push([end(m[2]),end(m[3]),m[1]!=='(',m[4]!==')']);
+    else if((m=/^(.+?)([<≤])\s*[xm]\s*([<≤])(.+)$/.exec(p)))out.push([end(m[1]),end(m[4]),m[2]==='≤',m[3]==='≤']);
+    else if((m=/^[xm]\s*([<>≤≥])(.+)$/.exec(p))){const v=end(m[2]),c='≤≥'.includes(m[1]);out.push('<≤'.includes(m[1])?[-Infinity,v,false,c]:[v,Infinity,c,false])}
+    else throw 0;
+  }
+  if(!out.length)throw 0;return out;
+}
+function pairs(t){
+  t=clean(t).replace(/\|OR\|/g,'§').replace(/\.\s*$/,'').replace(/⟨/g,'[').replace(/⟩/g,']');
+  const br=t.match(/\[[^\]]*\]/g);
+  if(br)return br.map(b=>{const p=split(b.slice(1,-1),';,');if(p.length!==2)throw 0;return p.map(num)});
+  const found=[...t.matchAll(/([xy])\s*(?:_?\d|[₀-₉])?\s*=\s*([^;,§xy]+)/g)];
+  if(found.length){
+    const xs=found.filter(m=>m[1]==='x').map(m=>num(m[2].replace(/\s+a\s*$/,''))),ys=found.filter(m=>m[1]==='y').map(m=>num(m[2].replace(/\s+a\s*$/,'')));
+    if(!xs.length||xs.length!==ys.length)throw 0;return xs.map((x,i)=>[x,ys[i]]);
+  }
+  return t.split('§').filter(x=>x.trim()).map(c=>{const p=split(c.replace(/^\s*\((.*)\)\s*$/,'$1'),';,');if(p.length!==2)throw 0;return p.map(num)});
+}
+const match=(a,b,eq)=>b.every(y=>a.some(x=>eq(x,y)))&&a.every(x=>b.some(y=>eq(x,y)));
+// returns true / false, throws when the input cannot be read
+function check(e,text){
+  const want=e.v.map(r=>Array.isArray(r)?r.map(x=>x==='inf'?Infinity:x==='-inf'?-Infinity:x):r);
+  if(e.k==='eq')return match(roots(text),want,same);
+  if(e.k==='sys')return match(pairs(text),want,(a,b)=>same(a[0],b[0])&&same(a[1],b[1]));
+  return match(intervals(text),want,(a,b)=>same(a[0],b[0])&&same(a[1],b[1])&&a[2]===!!b[2]&&a[3]===!!b[3]);
+}
+
+const $=id=>document.getElementById(id);
+let store={status:{},draft:{},pos:[0,0]};
+try{Object.assign(store,JSON.parse(localStorage.getItem('trenink')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('trenink',JSON.stringify(store))}catch(e){}};
+let s=store.pos[0],n=store.pos[1],sample=null,ctl=null;
+if(!SETS[s]||!SETS[s].items[n]){s=0;n=0}
+const id=()=>SETS[s].id+'/'+(n+1);
+const tex=(el,t,d)=>{try{katex.render(t,el,{displayMode:d,throwOnError:false})}catch(e){el.textContent=t}};
+const math=el=>{try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})}catch(e){}};
+SETS.forEach((x,i)=>$('sec').add(new Option(x.id+' – '+x.title,i)));
+function dots(){
+  const st=store.status[id()]||'';
+  $('box').className='card task '+st;$('res').className=st;
+  $('dots').textContent='';
+  SETS[s].items.forEach((_,i)=>{
+    const b=document.createElement('button');b.textContent=i+1;
+    b.className=(store.status[SETS[s].id+'/'+(i+1)]||'')+(i===n?' cur':'');
+    b.onclick=()=>open(s,i);$('dots').append(b);
+  });
+}
+function open(a,b){
+  if(ctl)ctl.abort();
+  s=a;n=b;$('fb').className='card';store.pos=[s,n];save();
+  const S=SETS[s],it=S.items[n],d=store.draft[id()]||['',''];
+  $('sec').value=s;
+  $('head').textContent=`Příklad ${S.id}, č. ${n+1} · ${S.task}`;
+  tex($('task'),it.t,true);
+  $('work').value=d[0];$('res').value=d[1];
+  $('fb').hidden=true;verdict(store.status[id()]||'');
+  dots();
+}
+$('sec').onchange=e=>open(+e.target.value,0);
+const next=()=>{if(n+1<SETS[s].items.length)open(s,n+1);else open((s+1)%SETS.length,0)};
+['work','res'].forEach(k=>$(k).oninput=()=>{verdict('');store.draft[id()]=[$('work').value,$('res').value];save()});
+$('res').onkeydown=e=>{if(e.key==='Enter'&&!$('go').disabled&&!$('go').hidden)$('go').onclick()};
+let field=$('work');
+['work','res'].forEach(k=>$(k).onfocus=()=>{field=$(k)});
+['+','−','·',':','=','≠','<','>','≤','≥','±','√','∛','²','³','^','(',')','⟨','⟩','[',']',';','∞','∪','∩','∈','∅','∨','∧','⇒','⇔','π','½','log','log₂','log₃','|','ℝ','ℤ'].forEach(c=>{
+  const b=document.createElement('button');b.type='button';b.textContent=c;
+  b.onpointerdown=e=>e.preventDefault();
+  b.onclick=()=>{field.setRangeText(c,field.selectionStart,field.selectionEnd,'end');field.focus();field.oninput()};
+  $('keys').append(b);
+});
+function verdict(k){
+  $('verdict').textContent={ok:'✓ Správně',bad:'✗ Špatně'}[k]||'';$('verdict').className=k;$('res').className=k;
+}
+async function steps(it,task){
+  if(ctl)ctl.abort();
+  const c=ctl=new AbortController();
+  const out=$('out');
+  const fallback=why=>{out.textContent='';const m=document.createElement('div');tex(m,it.a,true);const p=document.createElement('div');p.className='note';p.textContent=why;out.append(m,p)};
+  $('fb').hidden=false;$('fb').className='card bad';
+  out.textContent='Počítám postup…';
+  try{
+    if(!sample)sample=await pending;
+    if(c.signal.aborted)return;
+    if(!sample)return fallback('Zobrazen je jen správný výsledek, postup od Claude tady není dostupný.');
+    const r=await sample(`Vyřeš příklad (${task}) zadaný v LaTeXu: ${it.t}
+Správný výsledek: ${it.a}
+Napiš postup VÝHRADNĚ početně: každý řádek je jeden krok zapsaný mezi $...$. Žádná slova, věty, nadpisy, markdown ani \\text{}. Podmínky, substituce a zkoušku zapiš jen symboly. Poslední řádek je výsledek.`,{signal:c.signal});
+    if(c.signal.aborted)return;
+    out.textContent=r.text.trim();math(out);
+  }catch(e){
+    if(!c.signal.aborted)fallback('Postup se nepodařilo načíst (chyba: '+(e&&e.code||'neznámá')+'). Zobrazen je správný výsledek.');
+  }
+}
+$('go').onclick=()=>{
+  const S=SETS[s],it=S.items[n],a=$('res').value.trim();
+  if(ctl)ctl.abort();
+  const info=msg=>{verdict('');$('fb').hidden=false;$('fb').className='card';$('out').textContent=msg};
+  const how={eq:'např. 2   nebo   -1; 3   nebo   3/4   nebo   ∅',ineq:'např. (3;∞)   nebo   x>3   nebo   ⟨-2;3⟩',sys:'např. x=2, y=1,5   nebo   [3;3] ∨ [5;1]'}[it.e.k];
+  if(!a)return info('Nejdřív napište výsledek.');
+  let good;
+  try{good=check(it.e,a)}catch(e){return info('Tomuto zápisu nerozumím. Napište výsledek '+how)}
+  const k=good?'ok':'bad';
+  verdict(k);store.status[id()]=k;save();dots();
+  if(good)$('fb').hidden=true;else steps(it,S.task);
+};
+$('next').onclick=next;
+open(s,n);
+const pending=(async()=>{try{return window.claude?.use?await window.claude.use('sample'):null}catch(e){return null}})();
+</script>
+</body>
+</html>
