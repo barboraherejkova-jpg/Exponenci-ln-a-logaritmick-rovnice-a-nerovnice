@@ -1,0 +1,1 @@
+# Exponenci-ln-a-logaritmick-rovnice-a-nerovnice
